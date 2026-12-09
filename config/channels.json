@@ -1,0 +1,22 @@
+{
+  "channels": [
+    {
+      "id": "morning-grace",
+      "name": "清晨恩言",
+      "handle": "@清晨恩言",
+      "youtubeUrl": "https://www.youtube.com/@%E6%B8%85%E6%99%A8%E6%81%A9%E8%A8%80",
+      "youtubeChannelId": "",
+      "verse": "求你使我清晨得聽你慈愛之言，因我倚靠你；求你使我知道當行的路，因我的心仰望你。— 詩篇 143:8",
+      "description": "每日清晨靈修、聖經經卷逐章導讀與信仰見證分享，陪伴弟兄姊妹在安靜中領受神的話語。",
+      "accentColor": "#B07D52",
+      "parserProfile": "standard-chinese-bible",
+      "topicKeywords": [
+        { "topicId": "know-bible", "name": "認識聖經", "keywords": ["認識聖經", "讀經方法", "聖經簡介"] },
+        { "topicId": "ot-survey", "name": "舊約概論", "keywords": ["舊約概論", "舊約導論", "舊約背景"] },
+        { "topicId": "nt-survey", "name": "新約概論", "keywords": ["新約概論", "新約導論", "新約背景"] },
+        { "topicId": "testimony", "name": "聖經與信仰見證", "keywords": ["見證", "信仰見證", "生命見證", "分享"] }
+      ],
+      "enabled": true
+    }
+  ]
+}

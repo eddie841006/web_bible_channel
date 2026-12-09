@@ -1,0 +1,94 @@
+name: Sync YouTube & Deploy to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  schedule:
+    # 每日 UTC 22:00（台灣時間每日清晨 06:00）自動同步最新影片
+    - cron: '0 22 * * *'
+  workflow_dispatch:
+    inputs:
+      run_sync:
+        description: '是否同步最新 YouTube 影片資料'
+        required: false
+        default: true
+        type: boolean
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  sync-and-build:
+    runs-on: ubuntu-latest
+    env:
+      YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install dependencies
+        run: npm install
+
+      - name: Decide whether to run YouTube sync
+        id: check_sync
+        shell: bash
+        run: |
+          SHOULD_SYNC="false"
+          if [ -z "${YOUTUBE_API_KEY:-}" ]; then
+            echo "YOUTUBE_API_KEY 未設定，略過同步步驟。"
+          elif [ "${GITHUB_EVENT_NAME}" = "schedule" ]; then
+            SHOULD_SYNC="true"
+          elif [ "${GITHUB_EVENT_NAME}" = "workflow_dispatch" ] && [ "${{ inputs.run_sync }}" != "false" ]; then
+            SHOULD_SYNC="true"
+          elif [ ! -f "public/data/catalog.json" ] || grep -q '"isSampleData":true\|"isSampleData": true' public/data/catalog.json; then
+            SHOULD_SYNC="true"
+          fi
+          echo "should_sync=${SHOULD_SYNC}" >> "$GITHUB_OUTPUT"
+          echo "Sync decision: ${SHOULD_SYNC}"
+
+      - name: Sync YouTube channels
+        if: steps.check_sync.outputs.should_sync == 'true'
+        run: npm run sync
+
+      - name: Commit updated catalog if changed
+        if: steps.check_sync.outputs.should_sync == 'true'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add public/data/
+          if ! git diff --cached --quiet; then
+            git commit -m "chore: auto-sync YouTube catalog"
+            git push
+          else
+            echo "No new video updates."
+          fi
+
+      - name: Build static site
+        run: npm run build
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: ./dist
+
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    needs: sync-and-build
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

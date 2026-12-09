@@ -1,0 +1,26 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@layer base {
+  body {
+    font-family: 'Noto Sans TC', -apple-system, BlinkMacSystemFont, sans-serif;
+  }
+
+  .font-serif-tc {
+    font-family: 'Noto Serif TC', Georgia, serif;
+  }
+}
+
+/* 溫暖清晨微光背景 */
+.morning-hero-bg {
+  background: radial-gradient(circle at 85% 15%, rgba(212, 163, 115, 0.22), transparent 55%),
+              radial-gradient(circle at 15% 85%, rgba(176, 125, 82, 0.12), transparent 50%),
+              linear-gradient(135deg, #FFFDF9 0%, #F6EFE6 100%);
+}
+
+.dark .morning-hero-bg {
+  background: radial-gradient(circle at 85% 15%, rgba(212, 163, 115, 0.14), transparent 55%),
+              radial-gradient(circle at 15% 85%, rgba(140, 100, 65, 0.10), transparent 50%),
+              linear-gradient(135deg, #24201D 0%, #1C1917 100%);
+}
